@@ -72,6 +72,39 @@ export default [
     ],
   },
   {
+    group: 'AI SEO (GEO / AEO)',
+    items: [
+      {
+        name: 'HarborRank SEO: ai-search-visibility',
+        by: 'HarborRank (community)',
+        what: 'Its ai-search-visibility skill checks how your brand shows up in AI search answers, alongside keyword, competitor and schema skills.',
+        install: ['/plugin → Discover → "HarborRank SEO"'],
+        try: 'Use ai-search-visibility to see which competitors AI engines recommend instead of us.',
+      },
+      {
+        name: 'SEO-AEO-GEO Ultimate',
+        by: 'community',
+        what: 'Skills including seo-geo, seo-aeo, ai-search-research, ai-visibility-monitor and seo-agentic for optimising pages for AI answer engines.',
+        install: ['/plugin → Discover → "SEO-AEO-GEO Ultimate"'],
+        try: 'Run seo-geo on this landing page and rewrite it answer-first.',
+      },
+      {
+        name: 'rampstack-seo: seo-aeo-geo',
+        by: 'RampStack (community)',
+        what: 'An AI-search optimisation skill with content and programmatic-SEO companions.',
+        install: ['/plugin → Discover → "rampstack-seo"'],
+        try: 'Audit this article for AI citability and suggest question-style headings.',
+      },
+      {
+        name: 'Ask Claude directly',
+        by: 'Claude Code built-in',
+        what: 'No plugin needed to generate robots.txt rules for AI bots, an llms.txt, Organization JSON-LD, or a prompt panel for visibility tracking. Review the output before publishing.',
+        install: ['Built in'],
+        try: 'Create an llms.txt for this repo and add Organization JSON-LD to index.html.',
+      },
+    ],
+  },
+  {
     group: 'Startup Finance',
     items: [
       {

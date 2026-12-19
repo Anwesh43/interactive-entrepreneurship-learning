@@ -578,5 +578,228 @@ const emailTool = numericTool({
   },
 });
 
-export const TOOLS = [runwayTool, unitEconomicsTool, breakEvenTool, mrrTool, capTableTool, serpTool, onPageTool, trafficTool, schemaTool, utmTool, adTool, funnelTool, abTool, emailTool];
+/* ================= AI SEO ================= */
+
+const copyBtn = (el, text, label = 'Copy') => {
+  const b = el.querySelector('[data-copy]');
+  if (b) b.onclick = () => navigator.clipboard?.writeText(text).then(() => (b.textContent = 'Copied!'));
+  return `<button type="button" class="btn" data-copy>${label}</button>`;
+};
+
+const aiRobotsTool = {
+  id: 'ai-robots',
+  track: 'ai-seo',
+  title: 'AI Crawler robots.txt Builder',
+  description: 'Choose which AI bots may crawl your site and get robots.txt rules with a plain-English impact summary.',
+  render(el) {
+    const groups = { search: '🔎 Search / answer bots', user: '🙋 User-triggered fetchers', training: '🧠 Training crawlers' };
+    el.innerHTML = `
+      <div class="actions">
+        <button type="button" class="btn ghost" data-preset="all">Allow all</button>
+        <button type="button" class="btn ghost" data-preset="no-training">Allow search, block training</button>
+        <button type="button" class="btn ghost" data-preset="none">Block all AI</button>
+      </div>
+      <form class="tool-form one-col">
+        ${Object.entries(groups)
+          .map(
+            ([purpose, label]) => `<fieldset class="bot-group"><legend>${label}</legend>
+              ${C.AI_BOTS.filter((b) => b.purpose === purpose)
+                .map(
+                  (b) => `<label class="bot-row"><span><b>${b.agent}</b> <small class="muted">${b.company} · ${esc(b.product)}</small></span>
+                  <select name="${b.agent}"><option value="allow">Allow</option><option value="block">Block</option></select></label>`
+                )
+                .join('')}</fieldset>`
+          )
+          .join('')}
+        <label class="field"><span>Sitemap URL (optional)</span><input name="sitemap" value="https://example.com/sitemap.xml"></label>
+        <label class="field"><span>Private paths to keep out for allowed bots (comma-separated, optional)</span><input name="paths" placeholder="/admin, /checkout"></label>
+      </form>
+      <div class="tool-output"></div>`;
+    const f = el.querySelector('form');
+    const update = () => {
+      const policy = Object.fromEntries(C.AI_BOTS.map((b) => [b.agent, f.elements[b.agent].value]));
+      const r = C.aiRobotsTxt({
+        policy,
+        sitemap: f.elements.sitemap.value,
+        disallowPaths: f.elements.paths.value.split(',').map((x) => x.trim()).filter((x) => x.startsWith('/')),
+      });
+      const searchAllowed = C.AI_BOTS.filter((b) => b.purpose === 'search' && policy[b.agent] === 'allow').length;
+      const trainingBlocked = C.AI_BOTS.filter((b) => b.purpose === 'training' && policy[b.agent] === 'block').length;
+      el.querySelector('.tool-output').innerHTML = `
+        <div class="stats">
+          ${stat('AI search engines that can cite you', `${searchAllowed} / ${C.AI_BOTS.filter((b) => b.purpose === 'search').length}`, searchAllowed ? 'good' : 'bad')}
+          ${stat('Training crawlers blocked', `${trainingBlocked} / ${C.AI_BOTS.filter((b) => b.purpose === 'training').length}`)}
+        </div>
+        ${r.warnings.map((w) => `<p class="verdict bad">⚠️ ${esc(w)}</p>`).join('')}
+        ${policy['Google-Extended'] === 'block' ? '<p class="verdict good">ℹ️ Blocking Google-Extended does not affect Google Search or AI Overviews.</p>' : ''}
+        <pre class="code"><code>${esc(r.text)}</code></pre>
+        ${copyBtn(el, r.text, 'Copy robots.txt rules')}
+        <p class="muted small">Add these to your existing robots.txt; keep your rules for Googlebot and other crawlers. Bot names change, so check each company's documentation (linked in the lesson).</p>`;
+      copyBtn(el, r.text);
+    };
+    const presets = {
+      all: () => 'allow',
+      'no-training': (b) => (b.purpose === 'training' ? 'block' : 'allow'),
+      none: () => 'block',
+    };
+    el.querySelectorAll('[data-preset]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        C.AI_BOTS.forEach((b) => (f.elements[b.agent].value = presets[btn.dataset.preset](b)));
+        update();
+        store.recordToolUse('ai-robots');
+      })
+    );
+    f.addEventListener('input', () => {
+      update();
+      store.recordToolUse('ai-robots');
+    });
+    update();
+  },
+};
+
+const llmsTxtTool = {
+  id: 'llms-txt',
+  track: 'ai-seo',
+  title: 'llms.txt Generator',
+  description: 'Write an llms.txt file (llmstxt.org format) that tells LLMs what your site is and where the key pages are.',
+  render(el) {
+    el.innerHTML = `
+      <form class="tool-form one-col">
+        <label class="field"><span>Site / project name</span><input name="name" value="Acme Analytics"></label>
+        <label class="field"><span>One-line summary</span><input name="summary" value="Acme is privacy-first product analytics for early-stage SaaS startups."></label>
+        <label class="field"><span>Extra details (optional)</span><textarea name="details" rows="2">Free plan up to 10k events/month. GDPR compliant, EU hosting.</textarea></label>
+        <label class="field"><span>Docs links: one per line, "Title | URL | note"</span><textarea name="docs" rows="3">Quick start | https://acme.example/docs/quickstart.md | Install the snippet in 5 minutes
+API reference | https://acme.example/docs/api.md</textarea></label>
+        <label class="field"><span>Product & pricing links</span><textarea name="product" rows="2">Pricing | https://acme.example/pricing | Plans and limits
+Comparison with Google Analytics | https://acme.example/vs/ga4</textarea></label>
+        <label class="field"><span>Optional links (lower priority)</span><textarea name="optional" rows="2">Blog | https://acme.example/blog</textarea></label>
+      </form>
+      <div class="tool-output"></div>`;
+    const f = el.querySelector('form');
+    const update = () => {
+      const g = (k) => f.elements[k].value;
+      const text = C.llmsTxt({
+        name: g('name'),
+        summary: g('summary'),
+        details: g('details'),
+        sections: [
+          { title: 'Docs', links: C.parseLinkLines(g('docs')) },
+          { title: 'Product', links: C.parseLinkLines(g('product')) },
+          { title: 'Optional', links: C.parseLinkLines(g('optional')) },
+        ],
+      });
+      el.querySelector('.tool-output').innerHTML = `
+        <pre class="code"><code>${esc(text)}</code></pre>
+        ${copyBtn(el, text, 'Copy llms.txt')}
+        <p class="muted small">Save as <code>/llms.txt</code> at your site root. In the llmstxt.org format, a section called "Optional" holds links that can be skipped when context is short. llms.txt is a proposal, not a standard: some AI tools read it, and Google says it isn't needed for AI Overviews.</p>`;
+      copyBtn(el, text);
+    };
+    f.addEventListener('input', () => {
+      update();
+      store.recordToolUse('llms-txt');
+    });
+    update();
+  },
+};
+
+const SAMPLE_AI_TEXT = `# How much runway does a startup need?
+
+Most seed-stage startups should keep 18–24 months of runway after raising, and start fundraising with at least 6–9 months left, because a round typically takes 3–6 months to close.
+
+Updated: June 2026 · By Jane Founder, 2× SaaS CFO
+
+## What is runway?
+
+Runway is the number of months a company can operate before it runs out of cash. It equals cash in the bank divided by monthly net burn. A startup with $600,000 and a $50,000 net burn has 12 months of runway.
+
+## How do I extend runway?
+
+- Cut non-essential spend (tools, contractors)
+- Raise prices or move customers to annual plans
+- Focus on default-alive growth
+
+According to [Paul Graham](http://paulgraham.com/aord.html), founders should ask whether they are "default alive or default dead" at their current growth rate.`;
+
+const citabilityTool = {
+  id: 'ai-citability',
+  track: 'ai-seo',
+  title: 'AI Citability Checker',
+  description: 'Paste a page (Markdown or plain text) and its target question to see how quotable it is for AI answer engines.',
+  render(el) {
+    el.innerHTML = `
+      <form class="tool-form one-col">
+        <label class="field"><span>Target question</span><input name="q" value="How much runway does a startup need?"></label>
+        <label class="field"><span>Content (Markdown headings with #, lists with -)</span><textarea name="text" rows="12" class="mono">${esc(SAMPLE_AI_TEXT)}</textarea></label>
+      </form>
+      <div class="tool-output"></div>`;
+    const f = el.querySelector('form');
+    const update = () => {
+      const r = C.citability(f.elements.text.value, f.elements.q.value);
+      el.querySelector('.tool-output').innerHTML = `
+        <div class="stats">${stat('Citability score', `${r.score} / 100`, r.score >= 75 ? 'good' : r.score >= 50 ? 'warn' : 'bad')}${stat('Words', num(r.words, 0))}</div>
+        <ul class="checklist">${r.checks.map((c) => `<li class="${c.ok ? 'ok' : 'fail'}"><b>${c.ok ? '✓' : '✗'}</b> ${esc(c.label)}${c.ok ? '' : `<small>${esc(c.fix)}</small>`}</li>`).join('')}</ul>
+        <p class="muted small">A heuristic based on published GEO research and Google's AI-features guidance. It can't predict whether a particular engine will cite you; use it to find easy improvements.</p>`;
+    };
+    f.addEventListener('input', () => {
+      update();
+      store.recordToolUse('ai-citability');
+    });
+    update();
+  },
+};
+
+const aiVisibilityTool = {
+  id: 'ai-visibility',
+  track: 'ai-seo',
+  title: 'AI Visibility Tracker',
+  description: 'Log results from your prompt panel per AI engine to get mention rate, citation rate and share of voice.',
+  render(el) {
+    const engines = [
+      ['ChatGPT', 20, 6, 3, 18],
+      ['Perplexity', 20, 9, 7, 15],
+      ['Google AI Overviews', 20, 4, 4, 22],
+      ['Claude', 20, 5, 2, 14],
+    ];
+    el.innerHTML = `
+      <div class="table-wrap"><table class="table vis-table">
+        <thead><tr><th>Engine</th><th>Prompts run</th><th>You mentioned</th><th>You cited (linked)</th><th>Competitor mentions</th></tr></thead>
+        <tbody>${engines
+          .map(
+            ([n, p, m, c, comp], i) => `<tr><td><input name="n${i}" value="${n}" aria-label="Engine name"></td>
+            <td><input type="number" min="0" name="p${i}" value="${p}" aria-label="${n} prompts"></td>
+            <td><input type="number" min="0" name="m${i}" value="${m}" aria-label="${n} mentioned"></td>
+            <td><input type="number" min="0" name="c${i}" value="${c}" aria-label="${n} cited"></td>
+            <td><input type="number" min="0" name="x${i}" value="${comp}" aria-label="${n} competitor mentions"></td></tr>`
+          )
+          .join('')}</tbody></table></div>
+      <div class="tool-output"></div>`;
+    const update = () => {
+      const g = (k) => el.querySelector(`[name="${k}"]`).value;
+      const r = C.aiVisibility(engines.map((_, i) => ({ name: g('n' + i), prompts: +g('p' + i) || 0, mentioned: +g('m' + i) || 0, cited: +g('c' + i) || 0, competitorMentions: +g('x' + i) || 0 })));
+      const best = r.rows.reduce((a, b) => (b.sovPct > a.sovPct ? b : a));
+      const worst = r.rows.reduce((a, b) => (b.sovPct < a.sovPct ? b : a));
+      el.querySelector('.tool-output').innerHTML = `
+        <div class="stats">
+          ${stat('Mention rate', pct(r.total.mentionRatePct))}
+          ${stat('Citation rate', pct(r.total.citationRatePct))}
+          ${stat('Share of voice', pct(r.total.sovPct), r.total.sovPct >= 33 ? 'good' : r.total.sovPct >= 15 ? 'warn' : 'bad')}
+        </div>
+        <div class="funnel">${r.rows
+          .map((row) => `<div class="funnel-row"><span class="funnel-name">${esc(row.name)}</span><span class="funnel-bar" style="width:${Math.max(2, Number.isFinite(row.sovPct) ? row.sovPct : 0)}%"></span><span class="funnel-count">${pct(row.sovPct, 0)} SOV</span></div>`)
+          .join('')}</div>
+        ${r.rows.length > 1 ? `<p class="verdict bad">🔍 Strongest on <b>${esc(best.name)}</b>, weakest on <b>${esc(worst.name)}</b>. Check which sources ${esc(worst.name)} cites for your prompts and get covered there.</p>` : ''}
+        <h4>GA4: AI referral traffic segment</h4>
+        <p class="muted small">In an Exploration, add a session segment where <i>Session source</i> <b>matches regex</b>:</p>
+        <pre class="code wrap"><code>${esc(C.AI_REFERRAL_REGEX)}</code></pre>${copyBtn(el, C.AI_REFERRAL_REGEX, 'Copy regex')}`;
+      copyBtn(el, C.AI_REFERRAL_REGEX);
+    };
+    el.addEventListener('input', () => {
+      update();
+      store.recordToolUse('ai-visibility');
+    });
+    update();
+  },
+};
+
+export const TOOLS = [runwayTool, unitEconomicsTool, breakEvenTool, mrrTool, capTableTool, serpTool, onPageTool, trafficTool, schemaTool, utmTool, adTool, funnelTool, abTool, emailTool, aiRobotsTool, llmsTxtTool, citabilityTool, aiVisibilityTool];
 export const toolById = Object.fromEntries(TOOLS.map((t) => [t.id, t]));

@@ -237,3 +237,139 @@ export function emailMetrics({ sent, bounced, opens, clicks, unsubscribes, conve
     convPct: safeDiv(conversions, clicks) * 100,
   };
 }
+
+/* ---------------- AI SEO ---------------- */
+
+/** Known AI user agents. purpose: search (live answers), user (fetch on a user's request), training. */
+export const AI_BOTS = [
+  { agent: 'OAI-SearchBot', company: 'OpenAI', purpose: 'search', product: 'ChatGPT search results' },
+  { agent: 'ChatGPT-User', company: 'OpenAI', purpose: 'user', product: 'Pages ChatGPT visits when a user asks' },
+  { agent: 'GPTBot', company: 'OpenAI', purpose: 'training', product: 'Training OpenAI models' },
+  { agent: 'Claude-SearchBot', company: 'Anthropic', purpose: 'search', product: 'Claude search results' },
+  { agent: 'Claude-User', company: 'Anthropic', purpose: 'user', product: 'Pages Claude visits when a user asks' },
+  { agent: 'ClaudeBot', company: 'Anthropic', purpose: 'training', product: 'Training Anthropic models' },
+  { agent: 'PerplexityBot', company: 'Perplexity', purpose: 'search', product: 'Perplexity answers and citations' },
+  { agent: 'Perplexity-User', company: 'Perplexity', purpose: 'user', product: 'Pages Perplexity visits when a user asks' },
+  { agent: 'Google-Extended', company: 'Google', purpose: 'training', product: 'Gemini training & grounding (not Google Search / AI Overviews)' },
+  { agent: 'Applebot-Extended', company: 'Apple', purpose: 'training', product: 'Training Apple foundation models' },
+  { agent: 'CCBot', company: 'Common Crawl', purpose: 'training', product: 'Open web dataset used by many model trainers' },
+];
+
+/**
+ * Build robots.txt rules for AI bots.
+ * policy: { [agent]: 'allow' | 'block' }, sitemap?: string, disallowPaths?: string[] (applied to allowed bots)
+ */
+export function aiRobotsTxt({ policy = {}, sitemap = '', disallowPaths = [] }) {
+  const lines = ['# AI crawler policy (generated)', ''];
+  const blocked = [];
+  for (const bot of AI_BOTS) {
+    const rule = policy[bot.agent] || 'allow';
+    if (rule === 'block') blocked.push(bot);
+    lines.push(`# ${bot.company} – ${bot.product}`);
+    lines.push(`User-agent: ${bot.agent}`);
+    if (rule === 'block') lines.push('Disallow: /');
+    else if (disallowPaths.length) disallowPaths.forEach((p) => lines.push(`Disallow: ${p}`));
+    else lines.push('Allow: /');
+    lines.push('');
+  }
+  if (sitemap.trim()) lines.push(`Sitemap: ${sitemap.trim()}`);
+  const warnings = [];
+  for (const b of blocked) {
+    if (b.purpose === 'search') warnings.push(`Blocking ${b.agent} removes you from ${b.product}.`);
+    if (b.purpose === 'user') warnings.push(`Blocking ${b.agent} stops ${b.company} fetching your pages when users ask about them.`);
+  }
+  return { text: lines.join('\n').trim() + '\n', blocked: blocked.map((b) => b.agent), warnings };
+}
+
+/** Generate an llms.txt file following the llmstxt.org format. sections: [{ title, links: [{ title, url, note }] }] */
+export function llmsTxt({ name, summary = '', details = '', sections = [] }) {
+  const out = [`# ${name || 'Your site'}`, ''];
+  if (summary.trim()) out.push(`> ${summary.trim().replace(/\n+/g, ' ')}`, '');
+  if (details.trim()) out.push(details.trim(), '');
+  for (const s of sections) {
+    const links = s.links.filter((l) => l.title && l.url);
+    if (!s.title || links.length === 0) continue;
+    out.push(`## ${s.title}`, '');
+    links.forEach((l) => out.push(`- [${l.title}](${l.url})${l.note ? `: ${l.note}` : ''}`));
+    out.push('');
+  }
+  return out.join('\n').trim() + '\n';
+}
+
+/** Parse "Title | URL | note" lines into link objects. */
+export function parseLinkLines(text) {
+  return text
+    .split('\n')
+    .map((l) => l.split('|').map((s) => s.trim()))
+    .filter(([title, url]) => title && url)
+    .map(([title, url, note = '']) => ({ title, url, note }));
+}
+
+const STOP = new Set('a an and are as at be by can do does for from how i in is it my of on or should the to what when where which who why will with you your'.split(' '));
+const contentWords = (s) => (s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((w) => w.length > 2 && !STOP.has(w));
+
+/**
+ * Heuristic "AI citability" score for a passage of Markdown/plain text and a target question.
+ * Checks the patterns AI answer engines tend to quote: direct answers, facts, sources, structure.
+ */
+export function citability(text, question = '') {
+  const body = text.trim();
+  const lines = body.split('\n');
+  const headings = lines.filter((l) => /^#{1,6}\s/.test(l));
+  const paragraphs = body.split(/\n\s*\n/).map((p) => p.trim()).filter((p) => p && !/^#{1,6}\s/.test(p));
+  const prose = paragraphs.filter((p) => !/^([-*]|\d+\.|\|)/.test(p));
+  const words = (body.match(/[\p{L}\p{N}']+/gu) || []).length;
+  const firstChunk = (prose[0] || '').split(/\s+/).slice(0, 60).join(' ');
+  const qWords = [...new Set(contentWords(question))];
+  const overlap = qWords.length ? qWords.filter((w) => firstChunk.toLowerCase().includes(w)).length / qWords.length : 0;
+  const stats = (body.match(/\b\d[\d,.]*\s?(%|percent|x\b|×|\$|usd|million|billion|k\b)|\$\s?\d[\d,.]*/gi) || []).length;
+  const sources = (body.match(/\[[^\]]+\]\(https?:\/\/[^)]+\)|https?:\/\/\S+|according to|source:|study|survey|report(ed)? by/gi) || []).length;
+  const quotes = (body.match(/[“"][^”"]{15,}[”"]/g) || []).length;
+  const questionHeadings = headings.filter((h) => /\?\s*$/.test(h) || /^#{1,6}\s+(how|what|why|when|which|who|can|should|is|are|do|does)\b/i.test(h)).length;
+  const hasList = /^\s*([-*]|\d+\.)\s+/m.test(body);
+  const hasTable = /^\s*\|.+\|\s*$/m.test(body);
+  const avgParaWords = prose.length ? prose.reduce((a, p) => a + p.split(/\s+/).length, 0) / prose.length : 0;
+  const dated = /(updated|published|as of)\s*:?\s*(\w+\s+)?\d{4}|\b20\d{2}-\d{2}-\d{2}\b/i.test(body);
+  const author = /\b[Bb]y\s+[A-Z][a-z]+/.test(body) || /\bauthor:/i.test(body);
+  const definition = /\b(is|are|means|refers to)\b\s+(a|an|the)\b/i.test(firstChunk);
+
+  const checks = [
+    { id: 'answer-first', ok: qWords.length ? overlap >= 0.5 : prose.length > 0, weight: 3, label: 'Answers the question in the first ~60 words', fix: 'Open with a direct, self-contained answer that repeats the key terms of the question.' },
+    { id: 'definition', ok: definition, weight: 1, label: 'Opening sentence defines the topic clearly', fix: 'Use an "X is a …" or "X means …" sentence early on.' },
+    { id: 'stats', ok: stats >= 2, weight: 2, label: `${stats} specific statistic(s) or figure(s)`, fix: 'Add concrete numbers (%, $, counts, dates) that can be quoted.' },
+    { id: 'sources', ok: sources >= 1, weight: 2, label: `${sources} cited source(s)`, fix: 'Link to or name the sources behind your claims ("according to …").' },
+    { id: 'quotes', ok: quotes >= 1, weight: 1, label: `${quotes} expert quote(s)`, fix: 'Include a short quotation from a named expert or customer.' },
+    { id: 'q-headings', ok: questionHeadings >= 1, weight: 2, label: `${questionHeadings} question-style heading(s)`, fix: 'Phrase H2/H3s as the questions people ask.' },
+    { id: 'structure', ok: hasList || hasTable, weight: 1, label: 'Uses a list or table', fix: 'Break steps, options or comparisons into a list or table.' },
+    { id: 'short-paras', ok: avgParaWords > 0 && avgParaWords <= 80, weight: 1, label: `Average paragraph ${Math.round(avgParaWords)} words`, fix: 'Keep paragraphs under ~80 words so each can stand alone as a quote.' },
+    { id: 'depth', ok: words >= 300, weight: 1, label: `${words} words`, fix: 'Cover the topic in enough depth to answer follow-up sub-questions.' },
+    { id: 'fresh', ok: dated, weight: 1, label: 'Shows a published/updated date', fix: 'Add "Updated: <month year>" for time-sensitive topics.' },
+    { id: 'author', ok: author, weight: 1, label: 'Names an author', fix: 'Add a byline with a real person and their relevant experience.' },
+  ];
+  const total = checks.reduce((a, c) => a + c.weight, 0);
+  const got = checks.filter((c) => c.ok).reduce((a, c) => a + c.weight, 0);
+  return { score: Math.round((got / total) * 100), checks, words };
+}
+
+/** AI visibility from a prompt panel. engines: [{ name, prompts, mentioned, cited, competitorMentions }] */
+export function aiVisibility(engines) {
+  const rows = engines.map((e) => ({
+    ...e,
+    mentionRatePct: safeDiv(e.mentioned, e.prompts) * 100,
+    citationRatePct: safeDiv(e.cited, e.prompts) * 100,
+    sovPct: safeDiv(e.mentioned, e.mentioned + e.competitorMentions) * 100,
+  }));
+  const sum = (k) => engines.reduce((a, e) => a + (e[k] || 0), 0);
+  return {
+    rows,
+    total: {
+      prompts: sum('prompts'),
+      mentionRatePct: safeDiv(sum('mentioned'), sum('prompts')) * 100,
+      citationRatePct: safeDiv(sum('cited'), sum('prompts')) * 100,
+      sovPct: safeDiv(sum('mentioned'), sum('mentioned') + sum('competitorMentions')) * 100,
+    },
+  };
+}
+
+/** GA4 regex for sessions referred by AI assistants. */
+export const AI_REFERRAL_REGEX = '^(chatgpt\\.com|chat\\.openai\\.com|perplexity\\.ai|www\\.perplexity\\.ai|claude\\.ai|gemini\\.google\\.com|copilot\\.microsoft\\.com|you\\.com)$';

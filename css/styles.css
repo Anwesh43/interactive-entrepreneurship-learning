@@ -82,6 +82,7 @@ main { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; outline:
 .grid-2 { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .grid-3 { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 .grid-2 > .card, .grid-3 > .card { margin: 0; }
+.grid-tracks { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 .crumbs { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
 .crumbs a { color: var(--muted); }
 .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 0.5rem 0 1rem; align-items: center; }
@@ -255,6 +256,16 @@ main { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; outline:
 .funnel-bar { height: 1.4rem; background: var(--accent); border-radius: 6px; transition: width 0.3s; }
 .funnel-count { font-variant-numeric: tabular-nums; }
 .plugin h3 { margin-bottom: 0; }
+
+/* AI SEO tools */
+.bot-group { border: 1px solid var(--border); border-radius: 12px; padding: 0.4rem 0.9rem 0.6rem; margin: 0; }
+.bot-group legend { font-weight: 600; padding: 0 0.4rem; color: var(--text); }
+.bot-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.4rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+.bot-row:last-child { border-bottom: 0; }
+.bot-row small { display: block; }
+.bot-row select { background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.35rem 0.5rem; font: inherit; }
+.table-wrap { overflow-x: auto; }
+.vis-table input { width: 100%; min-width: 70px; background: var(--card-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.5rem; font: inherit; }
 
 #toast {
   position: fixed; bottom: 1.5rem; left: 50%; transform: translate(-50%, 150%);

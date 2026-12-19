@@ -1,12 +1,13 @@
 import finance from './data/finance.js';
 import seo from './data/seo.js';
 import marketing from './data/marketing.js';
+import aiSeo from './data/ai-seo.js';
 import pluginGroups from './data/plugins.js';
 import { store, PASS_PCT } from './storage.js';
 import { TOOLS, toolById } from './tools.js';
 import { escapeHtml as esc, ring, bar, toast, mountQuiz, shuffle } from './ui.js';
 
-const TRACKS = [finance, seo, marketing];
+const TRACKS = [finance, seo, marketing, aiSeo];
 const trackById = Object.fromEntries(TRACKS.map((t) => [t.id, t]));
 const moduleIndex = {};
 TRACKS.forEach((t) => t.modules.forEach((m, i) => (moduleIndex[m.id] = { track: t, module: m, index: i })));
@@ -78,7 +79,7 @@ function viewDashboard() {
     <section class="hero card">
       <div>
         <h1>Learn by doing 🚀</h1>
-        <p class="muted">Startup finance, SEO and digital marketing — read the lesson, practise with real calculators, pass the quiz. Progress is saved in this browser.</p>
+        <p class="muted">Startup finance, SEO, AI SEO and digital marketing — read the lesson, practise with real calculators, pass the quiz. Progress is saved in this browser.</p>
         ${nm ? `<a class="btn" href="#/module/${nm.m.id}">${Object.keys(s.reads).length ? 'Continue' : 'Start'}: ${esc(nm.m.title)} →</a>` : '<p class="verdict good">🎓 You completed every module!</p>'}
         <a class="btn ghost" href="#/quiz/all">⚡ Quick quiz</a>
       </div>
@@ -92,7 +93,7 @@ function viewDashboard() {
       <div class="stat"><span class="stat-label">✅ Practice tasks</span><span class="stat-value">${stats.tasks} / ${totalTasks}</span></div>
     </section>
 
-    <section class="grid-3">
+    <section class="grid-3 grid-tracks">
       ${TRACKS.map((t) => {
         const p = trackProgress(t);
         return `<a class="card track-card" href="#/track/${t.id}" style="--track:${t.color}">
