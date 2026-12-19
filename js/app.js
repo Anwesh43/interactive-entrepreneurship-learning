@@ -15,18 +15,28 @@ const app = document.getElementById('app');
 let cleanup = [];
 
 /* ---------------- theme ---------------- */
+const THEMES = {
+  dark: { icon: '🌙', label: 'Dark' },
+  glass: { icon: '🔮', label: 'Glass' },
+  light: { icon: '☀️', label: 'Light' },
+};
+const THEME_ORDER = Object.keys(THEMES);
+const nextTheme = (t) => THEME_ORDER[(THEME_ORDER.indexOf(t) + 1) % THEME_ORDER.length];
+
 function applyTheme(theme) {
+  if (!THEMES[theme]) theme = 'dark';
   document.documentElement.dataset.theme = theme;
   const btn = document.getElementById('theme-toggle');
   if (btn) {
-    btn.textContent = theme === 'dark' ? '☀️' : '🌙';
-    btn.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
+    const next = nextTheme(theme);
+    btn.textContent = THEMES[next].icon;
+    btn.setAttribute('aria-label', `Switch to ${THEMES[next].label.toLowerCase()} theme`);
     btn.title = btn.getAttribute('aria-label');
   }
 }
 applyTheme(store.getTheme());
 document.getElementById('theme-toggle').addEventListener('click', () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  const next = nextTheme(document.documentElement.dataset.theme);
   store.setTheme(next);
   applyTheme(next);
 });
@@ -395,7 +405,8 @@ function viewSettings() {
     <h1>⚙️ Settings & data</h1>
     <section class="card">
       <h2>Theme</h2>
-      <div class="actions"><button class="btn ${store.getTheme() === 'dark' ? '' : 'ghost'}" data-theme="dark">🌙 Dark</button><button class="btn ${store.getTheme() === 'light' ? '' : 'ghost'}" data-theme="light">☀️ Light</button></div>
+      <div class="actions">${THEME_ORDER.map((t) => `<button class="btn ${store.getTheme() === t ? '' : 'ghost'}" data-theme="${t}">${THEMES[t].icon} ${THEMES[t].label}</button>`).join('')}</div>
+      <p class="muted small">Glass is a futuristic frosted-glass look. It falls back to solid panels if your browser doesn't support blur or you've asked for reduced transparency.</p>
     </section>
     <section class="card">
       <h2>Your progress</h2>
