@@ -13,7 +13,7 @@ Each module has a lesson built from well-known online references, hands-on pract
 - **Interactive quizzes.** You get one question at a time with shuffled options and instant feedback with explanations. Press keys 1–4 to answer, then review your answers and retry. A module's quiz unlocks once you've read its lesson, and you need 70 % to pass. There's also a ⚡ practice quiz of 10 random questions per track or across all tracks.
 - **14 practice tools**: runway, LTV/CAC, break-even, MRR projection, cap table & SAFE, SERP preview, on-page SEO analyzer, organic traffic estimator, JSON-LD schema generator, UTM builder, ad metrics (ROAS/CPA), AARRR funnel, A/B significance & sample size, email metrics.
 - **Progress tracking**: per-module checklist (read → tasks → quiz), overall progress ring, daily streak, 12-week activity heatmap, notes per module, references marked as read, and tool usage. You can export, import and reset your progress as JSON.
-- **Dark theme by default**, with a ☀️/🌙 toggle in the header (also under ⚙️ Settings). Your choice is remembered.
+- **Three themes**: 🌙 Dark (default), 🔮 Glass (futuristic frosted glass with an aurora background and neon accents) and ☀️ Light. The header button cycles through them and ⚙️ Settings has a picker. Your choice is remembered.
 - **🤖 Claude Code plugins page**: plugins, skills and connectors that can automate the real work. See [docs/CLAUDE_CODE_PLUGINS.md](docs/CLAUDE_CODE_PLUGINS.md).
 
 ## Screenshots
@@ -21,6 +21,10 @@ Each module has a lesson built from well-known online references, hands-on pract
 | Dashboard (dark, default) | Dashboard (light) |
 |---|---|
 | ![Dashboard dark](docs/screenshots/01-dashboard-dark.png) | ![Dashboard light](docs/screenshots/10-dashboard-light.png) |
+
+| Glass theme | Glass theme: quiz |
+|---|---|
+| ![Glass dashboard](docs/screenshots/12-glass-dashboard.png) | ![Glass quiz](docs/screenshots/14-glass-quiz.png) |
 
 | Lesson: read to the end to complete | Interactive quiz with instant feedback |
 |---|---|

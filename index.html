@@ -8,9 +8,13 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>" />
     <script>
       // apply saved theme before first paint to avoid a flash
-      document.documentElement.dataset.theme = localStorage.getItem('iel.theme') || 'dark';
+      (function () {
+        var t = localStorage.getItem('iel.theme');
+        document.documentElement.dataset.theme = ['dark', 'light', 'glass'].indexOf(t) >= 0 ? t : 'dark';
+      })();
     </script>
     <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/theme-glass.css" />
   </head>
   <body>
     <a class="skip" href="#app">Skip to content</a>

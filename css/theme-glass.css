@@ -1,0 +1,237 @@
+/* ==========================================================================
+   Glass theme: futuristic frosted-glass panels over an animated aurora.
+   Everything is scoped to [data-theme='glass'], so dark and light are unaffected.
+   ========================================================================== */
+
+[data-theme='glass'] {
+  --bg: #060914;
+  --bg-2: rgba(8, 12, 28, 0.55);
+  --card: rgba(255, 255, 255, 0.055);
+  --card-2: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.13);
+  --text: #eaf2ff;
+  --muted: #9aa8c7;
+  --accent: #5ee7ff;
+  --accent-2: #a78bfa;
+  --accent-3: #f472b6;
+  --accent-text: #041018;
+  --good: #34f5a4;
+  --warn: #ffc857;
+  --bad: #ff6b8b;
+  --good-bg: rgba(52, 245, 164, 0.12);
+  --warn-bg: rgba(255, 200, 87, 0.12);
+  --bad-bg: rgba(255, 107, 139, 0.13);
+  --glass-blur: blur(18px) saturate(170%);
+  --glow: 0 0 24px rgba(94, 231, 255, 0.25);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 40px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* ---------- backdrop: aurora blobs + faint grid ---------- */
+[data-theme='glass'] body {
+  background:
+    radial-gradient(60vw 50vh at 10% 0%, rgba(94, 231, 255, 0.22), transparent 60%),
+    radial-gradient(50vw 50vh at 95% 15%, rgba(167, 139, 250, 0.24), transparent 60%),
+    radial-gradient(60vw 60vh at 60% 110%, rgba(244, 114, 182, 0.16), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  letter-spacing: 0.01em;
+}
+[data-theme='glass'] body::before,
+[data-theme='glass'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+[data-theme='glass'] body::before {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
+}
+[data-theme='glass'] body::after {
+  background:
+    radial-gradient(30vw 30vw at 20% 30%, rgba(94, 231, 255, 0.12), transparent 70%),
+    radial-gradient(28vw 28vw at 80% 70%, rgba(167, 139, 250, 0.14), transparent 70%);
+  filter: blur(40px);
+  animation: glass-aurora 22s ease-in-out infinite alternate;
+}
+@keyframes glass-aurora {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4vw, -3vh, 0) scale(1.08); }
+  100% { transform: translate3d(-3vw, 4vh, 0) scale(0.96); }
+}
+
+/* ---------- glass surfaces ---------- */
+[data-theme='glass'] .card,
+[data-theme='glass'] .stat,
+[data-theme='glass'] .topbar,
+[data-theme='glass'] .quiz-opt,
+[data-theme='glass'] .concepts div,
+[data-theme='glass'] .serp,
+[data-theme='glass'] .icon-btn,
+[data-theme='glass'] #toast {
+  background: var(--card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border);
+}
+[data-theme='glass'] .card {
+  position: relative;
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025) 60%),
+    var(--card);
+  box-shadow: var(--shadow);
+}
+/* thin luminous edge along the top of each panel */
+[data-theme='glass'] .card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, rgba(94, 231, 255, 0.55), rgba(167, 139, 250, 0.15) 35%, transparent 60%, rgba(244, 114, 182, 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+[data-theme='glass'] .topbar {
+  background: rgba(6, 9, 20, 0.45);
+  border-width: 0 0 1px;
+}
+[data-theme='glass'] .stats-4 .stat { background: var(--card); }
+[data-theme='glass'] .stat-value { text-shadow: 0 0 18px rgba(94, 231, 255, 0.25); }
+
+/* ---------- typography ---------- */
+[data-theme='glass'] h1 {
+  /* solid text + glow (a gradient clip would turn emoji into flat silhouettes) */
+  color: #f4f8ff;
+  text-shadow: 0 0 22px rgba(94, 231, 255, 0.35), 0 0 2px rgba(167, 139, 250, 0.5);
+  letter-spacing: -0.01em;
+}
+[data-theme='glass'] .brand span {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme='glass'] .stat-label,
+[data-theme='glass'] .badge,
+[data-theme='glass'] .quiz-count {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.7rem;
+}
+
+/* ---------- buttons, nav, badges ---------- */
+[data-theme='glass'] .btn {
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: var(--glow);
+  transition: box-shadow 0.2s, transform 0.15s;
+}
+[data-theme='glass'] .btn:hover { box-shadow: 0 0 32px rgba(94, 231, 255, 0.45); transform: translateY(-1px); filter: none; }
+[data-theme='glass'] .btn.ghost {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: none;
+}
+[data-theme='glass'] .btn.ghost:hover { border-color: var(--accent); box-shadow: var(--glow); }
+[data-theme='glass'] .btn.danger { background: linear-gradient(120deg, var(--bad), var(--accent-3)); }
+[data-theme='glass'] .nav a.active {
+  background: rgba(94, 231, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(94, 231, 255, 0.35), 0 0 16px rgba(94, 231, 255, 0.2);
+}
+[data-theme='glass'] .icon-btn:hover { box-shadow: var(--glow); }
+[data-theme='glass'] .badge { background: rgba(255, 255, 255, 0.06); }
+
+/* ---------- progress visuals ---------- */
+[data-theme='glass'] .bar { background: rgba(255, 255, 255, 0.08); }
+[data-theme='glass'] .bar span {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2)) !important;
+  box-shadow: 0 0 12px rgba(94, 231, 255, 0.6);
+}
+[data-theme='glass'] .ring-bg { stroke: rgba(255, 255, 255, 0.08); }
+[data-theme='glass'] .ring-fg { stroke: var(--accent); filter: drop-shadow(0 0 6px rgba(94, 231, 255, 0.8)); }
+[data-theme='glass'] .read-progress span { background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3)); box-shadow: 0 0 10px var(--accent); }
+[data-theme='glass'] .dot.current { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+[data-theme='glass'] .dot.right { box-shadow: 0 0 8px var(--good); }
+[data-theme='glass'] .dot.wrong { box-shadow: 0 0 8px var(--bad); }
+[data-theme='glass'] .hm { background: rgba(255, 255, 255, 0.06); }
+[data-theme='glass'] .hm.l1 { background: rgba(94, 231, 255, 0.25); }
+[data-theme='glass'] .hm.l2 { background: rgba(94, 231, 255, 0.45); }
+[data-theme='glass'] .hm.l3 { background: rgba(94, 231, 255, 0.7); }
+[data-theme='glass'] .hm.l4 { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+[data-theme='glass'] .funnel-bar { background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 12px rgba(94, 231, 255, 0.4); }
+[data-theme='glass'] .chart { background: rgba(0, 0, 0, 0.2); }
+[data-theme='glass'] .chart path { filter: drop-shadow(0 0 4px rgba(94, 231, 255, 0.7)); }
+
+/* ---------- cards with track colour ---------- */
+[data-theme='glass'] .track-card:hover,
+[data-theme='glass'] .module-card:hover,
+[data-theme='glass'] .tool-card:hover {
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: var(--shadow), 0 0 28px color-mix(in srgb, var(--track, var(--accent)) 35%, transparent);
+}
+[data-theme='glass'] .track-icon { filter: drop-shadow(0 0 12px color-mix(in srgb, var(--track) 70%, transparent)); }
+[data-theme='glass'] .module-card.complete .module-num { box-shadow: 0 0 14px var(--good); }
+
+/* ---------- quiz ---------- */
+[data-theme='glass'] .quiz-opt:hover:not(:disabled) { border-color: var(--accent); box-shadow: var(--glow); }
+[data-theme='glass'] .quiz-opt.correct { background: var(--good-bg); border-color: var(--good); box-shadow: 0 0 18px rgba(52, 245, 164, 0.35); }
+[data-theme='glass'] .quiz-opt.incorrect { background: var(--bad-bg); border-color: var(--bad); box-shadow: 0 0 18px rgba(255, 107, 139, 0.35); }
+
+/* ---------- forms ---------- */
+[data-theme='glass'] .field input,
+[data-theme='glass'] .field textarea,
+[data-theme='glass'] .field select,
+[data-theme='glass'] .input-wrap,
+[data-theme='glass'] .notes {
+  background: rgba(0, 0, 0, 0.22);
+  border-color: var(--border);
+}
+[data-theme='glass'] .input-wrap input { background: transparent; }
+[data-theme='glass'] .field input:focus,
+[data-theme='glass'] .field textarea:focus,
+[data-theme='glass'] .input-wrap:focus-within,
+[data-theme='glass'] .notes:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(94, 231, 255, 0.15), var(--glow);
+  outline: none;
+}
+[data-theme='glass'] .check span { background: rgba(0, 0, 0, 0.25); }
+[data-theme='glass'] .check input:checked + span { box-shadow: 0 0 10px var(--good); }
+[data-theme='glass'] .code { background: rgba(0, 0, 0, 0.35); }
+[data-theme='glass'] .serp-title { color: #8ab4f8; }
+[data-theme='glass'] #toast {
+  color: var(--text);
+  background: rgba(10, 16, 36, 0.7);
+  box-shadow: var(--glow);
+}
+
+/* ---------- fallbacks ---------- */
+/* No backdrop-filter support: use more opaque panels so text stays readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-theme='glass'] {
+    --card: rgba(20, 26, 48, 0.92);
+    --card-2: rgba(30, 38, 66, 0.92);
+  }
+}
+/* Respect users who ask for less transparency or motion. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme='glass'] {
+    --card: #141a30;
+    --card-2: #1b2340;
+    --glass-blur: none;
+  }
+  [data-theme='glass'] body::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='glass'] body::after { animation: none; }
+}
