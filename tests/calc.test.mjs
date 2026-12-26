@@ -4,6 +4,7 @@ import * as C from '../js/calc.js';
 import finance from '../js/data/finance.js';
 import seo from '../js/data/seo.js';
 import marketing from '../js/data/marketing.js';
+import aiSeo from '../js/data/ai-seo.js';
 
 const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} ≈ ${b}`);
 
@@ -83,7 +84,7 @@ test('A/B test significance and sample size', () => {
 
 test('curriculum data is well-formed', () => {
   const ids = new Set();
-  for (const track of [finance, seo, marketing]) {
+  for (const track of [finance, seo, marketing, aiSeo]) {
     assert.ok(track.modules.length >= 5);
     for (const m of track.modules) {
       assert.ok(!ids.has(m.id), `duplicate module id ${m.id}`);
@@ -97,4 +98,41 @@ test('curriculum data is well-formed', () => {
       for (const q of m.quiz) assert.ok(q.answer >= 0 && q.answer < q.options.length, `${m.id}: bad answer index`);
     }
   }
+});
+
+test('AI robots.txt builder', () => {
+  const r = C.aiRobotsTxt({ policy: { GPTBot: 'block', 'OAI-SearchBot': 'allow' }, sitemap: 'https://x.dev/sitemap.xml' });
+  assert.match(r.text, /User-agent: GPTBot\nDisallow: \//);
+  assert.match(r.text, /User-agent: OAI-SearchBot\nAllow: \//);
+  assert.match(r.text, /Sitemap: https:\/\/x.dev\/sitemap.xml/);
+  assert.deepEqual(r.warnings, []); // blocking a training bot has no visibility cost
+  const s = C.aiRobotsTxt({ policy: { PerplexityBot: 'block' } });
+  assert.equal(s.warnings.length, 1);
+  const p = C.aiRobotsTxt({ policy: {}, disallowPaths: ['/admin'] });
+  assert.match(p.text, /User-agent: ClaudeBot\nDisallow: \/admin/);
+});
+
+test('llms.txt generator', () => {
+  const t = C.llmsTxt({ name: 'Acme', summary: 'Analytics for startups', sections: [{ title: 'Docs', links: C.parseLinkLines('Start | https://a.dev/start.md | 5 min\nbad line') }, { title: 'Empty', links: [] }] });
+  assert.equal(t, '# Acme\n\n> Analytics for startups\n\n## Docs\n\n- [Start](https://a.dev/start.md): 5 min\n');
+});
+
+test('citability rewards answer-first, facts and sources', () => {
+  const good = C.citability('## What is runway?\n\nRunway is the number of months a startup can operate before cash runs out. According to [YC](https://ycombinator.com) most raise with 6 months left; 40% of seed startups have under 12 months.\n\n- Burn: $50k\n\nUpdated: May 2026', 'what is startup runway');
+  const bad = C.citability('We love helping founders. Our team is passionate and our journey started years ago in a garage.', 'what is startup runway');
+  assert.ok(good.score > bad.score + 30, `${good.score} vs ${bad.score}`);
+  assert.equal(good.checks.find((c) => c.id === 'answer-first').ok, true);
+  assert.equal(bad.checks.find((c) => c.id === 'answer-first').ok, false);
+  const byline = (t) => C.citability(t).checks.find((c) => c.id === 'author').ok;
+  assert.equal(byline('Updated 2026 · By Jane Founder'), true);
+  assert.equal(byline('Author: Sam Lee'), true);
+  assert.equal(byline('Sorted by the date of the event'), false);
+});
+
+test('AI visibility share of voice', () => {
+  const r = C.aiVisibility([{ name: 'A', prompts: 20, mentioned: 12, cited: 6, competitorMentions: 36 }]);
+  assert.equal(r.total.sovPct, 25);
+  assert.equal(r.total.mentionRatePct, 60);
+  assert.ok(new RegExp(C.AI_REFERRAL_REGEX).test('chatgpt.com'));
+  assert.ok(!new RegExp(C.AI_REFERRAL_REGEX).test('google.com'));
 });

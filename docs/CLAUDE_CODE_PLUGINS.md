@@ -22,6 +22,15 @@ The dashboard teaches the concepts; these Claude Code plugins, skills and connec
 | **SEO-AEO-GEO Ultimate**<br><sub>community</sub> | 27 skills covering technical SEO, schema, sitemaps, hreflang, images, Core Web Vitals and AI-search (AEO/GEO) optimisation — runs locally against your files. | `/plugin → Discover → "SEO-AEO-GEO Ultimate"` | _Run seo-technical and seo-schema on this repo's index.html._ |
 | **rampstack-seo**<br><sub>RampStack (community)</sub> | Focused skills for keyword research, on-page and technical audits, content audits, traffic diagnosis and programmatic SEO. | `/plugin → Discover → "rampstack-seo"` | _Use seo-onpage to audit a landing page and rewrite its title and meta description._ |
 
+## AI SEO (GEO / AEO)
+
+| Plugin | What it automates | Install | Try asking |
+|---|---|---|---|
+| **HarborRank SEO: ai-search-visibility**<br><sub>HarborRank (community)</sub> | Its ai-search-visibility skill checks how your brand shows up in AI search answers, alongside keyword, competitor and schema skills. | `/plugin → Discover → "HarborRank SEO"` | _Use ai-search-visibility to see which competitors AI engines recommend instead of us._ |
+| **SEO-AEO-GEO Ultimate**<br><sub>community</sub> | Skills including seo-geo, seo-aeo, ai-search-research, ai-visibility-monitor and seo-agentic for optimising pages for AI answer engines. | `/plugin → Discover → "SEO-AEO-GEO Ultimate"` | _Run seo-geo on this landing page and rewrite it answer-first._ |
+| **rampstack-seo: seo-aeo-geo**<br><sub>RampStack (community)</sub> | An AI-search optimisation skill with content and programmatic-SEO companions. | `/plugin → Discover → "rampstack-seo"` | _Audit this article for AI citability and suggest question-style headings._ |
+| **Ask Claude directly**<br><sub>Claude Code built-in</sub> | No plugin needed to generate robots.txt rules for AI bots, an llms.txt, Organization JSON-LD, or a prompt panel for visibility tracking. Review the output before publishing. | `Built in` | _Create an llms.txt for this repo and add Organization JSON-LD to index.html._ |
+
 ## Startup Finance
 
 | Plugin | What it automates | Install | Try asking |
